@@ -22,7 +22,7 @@
 ### 服务安全加固
 | 服务 | 前 | 后 | 状态 |
 |------|----|----|------|
-| Redis | ❌ `0.0.0.0:6379` 无密码 | ✅ `127.0.0.1:6379` + requirepass | 已加固 |
+| Redis | ❌ `0.0.0.0:6379` 无密码 | ✅ 宿主机 `127.0.0.1:6379` 暴露 + requirepass（容器内可访问） | 已加固 |
 | MongoDB | ❌ `0.0.0.0:27017` 无认证 | ✅ `127.0.0.1:27017` + admin认证 | 已加固 |
 | PostgreSQL | ❌ `0.0.0.0:5432` 暴露 | ✅ `127.0.0.1:5432` 隐藏 | 已加固 |
 | MinIO | ❌ `0.0.0.0:9000/9001` 暴露 | ✅ `127.0.0.1:9000/9001` 隐藏 | 已加固 |
@@ -96,7 +96,7 @@ SECRET_KEY=+yzWJBBPXr/v7RZQN789CdXc4hjJKNq/XMHVCZVLAlQ=
 ✅ PASS: Postgres密码已更改为强密码
 ✅ PASS: MongoDB密码已更改为强密码
 ✅ PASS: Redis密码已更改为强密码
-✅ PASS: Redis仅在localhost:6379监听
+✅ PASS: Redis宿主机仅在localhost:6379暴露（容器内可访问）
 ✅ PASS: MongoDB仅在localhost:27017监听
 ✅ PASS: PostgreSQL仅在localhost:5432监听
 ✅ PASS: 后端API仅在localhost:8000监听
@@ -155,7 +155,7 @@ docker-compose logs backend -f
 
 ### 加固后配置（安全） ✅
 ```
-仅本机可访问（通过localhost网络隔离）:
+仅宿主机本地可访问（通过localhost网络隔离，容器内可访问）:
 - redis://:PASSWORD@127.0.0.1:6379/0          密码保护
 - mongodb://admin:PASSWORD@127.0.0.1:27017    认证保护
 - postgresql://user:PASSWORD@127.0.0.1:5432   认证保护
@@ -166,7 +166,7 @@ docker-compose logs backend -f
 ## 📋 验证清单
 
 - [x] Redis启用了`requirepass`
-- [x] Redis仅在127.0.0.1:6379绑定
+- [x] Redis宿主机仅在127.0.0.1:6379暴露（容器内可访问）
 - [x] MongoDB启用了`--auth`
 - [x] MongoDB配置了根用户认证
 - [x] 所有默认密码已更改为强密码
