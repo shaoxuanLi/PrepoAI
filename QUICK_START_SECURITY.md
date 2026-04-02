@@ -18,7 +18,7 @@
 
 | 服务 | 问题 | 解决方案 |
 |------|------|--------|
-| **Redis** | ❌ 无密码认证，端口0.0.0.0:6379暴露 | ✅ 设置requirepass，仅127.0.0.1:6379 |
+| **Redis** | ❌ 无密码认证，端口0.0.0.0:6379暴露 | ✅ 设置requirepass；宿主机仅127.0.0.1:6379暴露（容器内可访问） |
 | **MongoDB** | ❌ 无认证，端口0.0.0.0:27017暴露 | ✅ 启用--auth，根用户认证，仅127.0.0.1:27017 |
 | **PostgreSQL** | ❌ 端口0.0.0.0:5432暴露 | ✅ 仅127.0.0.1:5432 |
 | **MinIO** | ❌ 端口0.0.0.0:9000/9001暴露 | ✅ 仅127.0.0.1:9000/9001 |
@@ -32,7 +32,7 @@
 ```diff
 - ports: ["6379:6379"]  ❌
 + ports: ["127.0.0.1:6379:6379"]  ✅
-+ command: redis-server --requirepass PASSWORD --bind 127.0.0.1
++ command: redis-server --requirepass PASSWORD --bind 0.0.0.0
 ```
 
 ### 2. **.env** 🔐
@@ -112,7 +112,7 @@ docker-compose logs -f frontend
   后端API:   0.0.0.0:8000 → 任何人都能访问
 
 现在:
-  Redis:     127.0.0.1:6379 → 仅本机访问
+  Redis:     127.0.0.1:6379 → 仅宿主机本地访问（容器内可访问）
   MongoDB:   127.0.0.1:27017 → 仅本机访问
   后端API:   127.0.0.1:8000 → 仅本机访问
 ```
@@ -174,7 +174,7 @@ docker-compose logs -f frontend
 
 现在: 所有操作都需要:
   ✅ 正确的密码: weKdlluPwle4RJOn/JHZYSatRav6Xl1bPGoW3tMyW2I=
-  ✅ 仅127.0.0.1可访问
+  ✅ 仅宿主机127.0.0.1可访问（容器内可访问）
   ✅ 防火墙阻止外部连接
 ```
 
@@ -224,10 +224,10 @@ docker-compose exec redis redis-cli CONFIG SET requirepass ""
 
 ## ✅ 最终检查清单
 
-- [x] Redis配置了密码和仅localhost绑定
+- [x] Redis配置了密码，宿主机仅localhost暴露（容器内可访问）
 - [x] MongoDB启用了认证和仅localhost绑定  
 - [x] PostgreSQL密码已更新
-- [x] 所有内部服务仅在127.0.0.1监听
+- [x] 所有内部服务对宿主机仅在127.0.0.1暴露
 - [x] 生成了强随机密码
 - [x] .env文件权限设置为600
 - [x] .gitignore正确配置防止提交密码

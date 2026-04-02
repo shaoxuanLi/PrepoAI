@@ -32,7 +32,7 @@ services:
     container_name: preproai-redis
     ports:
       - "127.0.0.1:6379:6379"
-    command: redis-server --requirepass ${REDIS_PASSWORD:-redis_secure_2026} --bind 127.0.0.1
+    command: redis-server --requirepass ${REDIS_PASSWORD:-redis_secure_2026} --bind 0.0.0.0
     volumes:
       - redis_data:/data
 
