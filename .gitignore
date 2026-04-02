@@ -17,3 +17,5 @@
 # Environment files
 **/.env
 **/.env.*
+
+.vscode/
