@@ -11,7 +11,8 @@ class Settings(BaseSettings):
     redis_dsn: str = "redis://redis:6379/0"
 
     secret_key: str = "replace-this-in-production"
-    access_token_expire_minutes: int = 60 * 24
+    access_token_expire_minutes: int = 60 * 24       # 24h
+    refresh_token_expire_days: int = 7               # 7d
 
     cors_origins: list[str] = ["http://localhost:5173"]
 
