@@ -17,7 +17,7 @@ export function RegisterPage(): JSX.Element {
     setLoading(true);
 
     try {
-      await registerUser(username, email, password, 2);
+      await registerUser(username, email, password, 1);
       navigate("/");
     } catch {
       setError("注册失败，用户名或邮箱可能已存在");

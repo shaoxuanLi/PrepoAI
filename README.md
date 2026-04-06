@@ -147,6 +147,7 @@ PreproAI/
 ## 5. 容器化部署
 
 已提供 `docker-compose.yml`，包含：
+
 - `frontend`
 - `backend`
 - `celery-worker`
@@ -157,37 +158,21 @@ PreproAI/
 - `etcd`
 - `milvus`
 
-## 6. 快速启动
+## 6. 调试
 
-### 6.1 Docker 启动（推荐）
+### Start
 
 ```bash
-cp .env.example .env
 docker compose up --build
 ```
 
-访问：
 - Frontend: `http://localhost:5173`
 - Backend API docs: `http://localhost:8000/docs`
 
-### 6.2 本地启动
-
-后端：
+### Reset(清除所有数据)
 
 ```bash
-cd backend
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload
-```
-
-前端：
-
-```bash
-cd frontend
-npm install
-npm run dev
+docker compose down -v
 ```
 
 ## 7. 下一步建议
