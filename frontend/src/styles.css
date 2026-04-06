@@ -342,6 +342,12 @@ textarea {
   font: inherit;
 }
 
+.auth-error {
+  color: #e53e3e;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
 .hero-card {
   width: min(780px, 100%);
 }
