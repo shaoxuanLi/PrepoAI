@@ -1,11 +1,14 @@
 import { FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { Languages } from "lucide-react";
 
 import { loginUser, fetchMe } from "../../api/client";
 import { UserRole } from "../../types/domain";
 
 export function LoginPage(): JSX.Element {
   const navigate = useNavigate();
+  const { t, i18n } = useTranslation();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -37,7 +40,7 @@ export function LoginPage(): JSX.Element {
         navigate("/annotator/task-square");
       }
     } catch {
-      setError("用户名或密码错误");
+      setError(t("loginError"));
     } finally {
       setLoading(false);
     }
@@ -45,19 +48,27 @@ export function LoginPage(): JSX.Element {
 
   return (
     <div className="auth-page">
+      <button
+        className="lang-switch"
+        type="button"
+        onClick={() => i18n.changeLanguage(i18n.language === "zh" ? "en" : "zh")}
+      >
+        <Languages size={16} />
+        {t("language")}: {i18n.language.toUpperCase()}
+      </button>
       <form className="auth-card" onSubmit={onSubmit}>
-        <h1>PreproAI</h1>
-        <p>Sign in to continue annotation workflow</p>
+        <h1>{t("brand")}</h1>
+        <p>{t("loginSubtitle")}</p>
 
         {error && <p className="auth-error">{error}</p>}
 
         <label>
-          Username
+          {t("username")}
           <input value={username} onChange={(event) => setUsername(event.target.value)} required />
         </label>
 
         <label>
-          Password
+          {t("password")}
           <input
             type="password"
             value={password}
@@ -68,10 +79,10 @@ export function LoginPage(): JSX.Element {
         </label>
 
         <button type="submit" className="primary-btn" disabled={loading}>
-          {loading ? "Logging in..." : "Log In"}
+          {loading ? t("loggingIn") : t("logIn")}
         </button>
         <span>
-          No account? <Link to="/register">Register</Link>
+          {t("noAccount")} <Link to="/register">{t("register")}</Link>
         </span>
       </form>
     </div>

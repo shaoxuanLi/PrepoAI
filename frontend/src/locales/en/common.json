@@ -26,5 +26,18 @@
   "text": "Text",
   "image": "Image",
   "audio": "Audio",
-  "video": "Video"
+  "video": "Video",
+  "loginSubtitle": "Sign in to continue annotation workflow",
+  "username": "Username",
+  "password": "Password",
+  "loggingIn": "Logging in...",
+  "logIn": "Log In",
+  "loginError": "Incorrect username or password",
+  "noAccount": "No account?",
+  "register": "Register",
+  "createAccount": "Create Account",
+  "email": "Email",
+  "registering": "Registering...",
+  "registerError": "Registration failed, username or email may already exist",
+  "alreadyHaveAccount": "Already have account?"
 }

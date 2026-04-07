@@ -317,10 +317,17 @@ textarea {
 
 .auth-page,
 .landing-page {
+  position: relative;
   min-height: 100vh;
   display: grid;
   place-items: center;
   padding: 20px;
+}
+
+.auth-page > .lang-switch {
+  position: absolute;
+  top: 20px;
+  right: 20px;
 }
 
 .auth-card {
