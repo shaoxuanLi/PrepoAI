@@ -1,9 +1,10 @@
 from fastapi import APIRouter
 
-from app.api.routes import ai, annotations, auth, dashboard, dedup, export, files, projects, quality, system, tasks, ws
+from app.api.routes import ai, annotations, auth, dashboard, dedup, export, files, organizations, projects, quality, system, tasks, ws
 
 api_router = APIRouter()
 api_router.include_router(system.router, tags=["system"])
+api_router.include_router(organizations.router, prefix="/organizations", tags=["organizations"])
 api_router.include_router(auth.router, prefix="/auth", tags=["auth"])
 api_router.include_router(projects.router, prefix="/projects", tags=["projects"])
 api_router.include_router(tasks.router, prefix="/tasks", tags=["tasks"])
