@@ -44,6 +44,100 @@ class DBInterface:
     async def get_organization(self, *, org_id: int) -> Organization | None:
         return await self.pg.get(Organization, org_id)
 
+    async def list_organizations(
+        self,
+        *,
+        page: int = 1,
+        page_size: int = 20,
+        search: str | None = None,
+    ) -> tuple[list[Organization], int]:
+        base = select(Organization)
+        count_base = select(func.count(Organization.id))
+
+        if search:
+            pattern = f"%{search}%"
+            base = base.where(Organization.name.ilike(pattern))
+            count_base = count_base.where(Organization.name.ilike(pattern))
+
+        base = base.order_by(Organization.id.desc()).offset((page - 1) * page_size).limit(page_size)
+        total = (await self.pg.execute(count_base)).scalar() or 0
+        rows = await self.pg.execute(base)
+        return list(rows.scalars().all()), int(total)
+
+    async def create_organization(self, *, name: str) -> Organization:
+        org = Organization(name=name)
+        self.pg.add(org)
+        await self.pg.commit()
+        await self.pg.refresh(org)
+        return org
+
+    async def update_organization(self, *, org: Organization, name: str | None = None) -> Organization:
+        if name is not None:
+            org.name = name
+        await self.pg.commit()
+        await self.pg.refresh(org)
+        return org
+
+    async def delete_organization(self, *, org_id: int) -> None:
+        # Check for existing users
+        user_count = (await self.pg.execute(
+            select(func.count(User.id)).where(User.organization_id == org_id)
+        )).scalar() or 0
+        if user_count > 0:
+            raise ValueError("Cannot delete organization with existing users")
+
+        # Check for existing projects
+        project_count = (await self.pg.execute(
+            select(func.count(Project.id)).where(Project.organization_id == org_id)
+        )).scalar() or 0
+        if project_count > 0:
+            raise ValueError("Cannot delete organization with existing projects")
+
+        org = await self.pg.get(Organization, org_id)
+        if org:
+            await self.pg.delete(org)
+            await self.pg.commit()
+
+    async def get_organization_stats(self, *, org_id: int) -> dict[str, Any]:
+        total_users = (await self.pg.execute(
+            select(func.count(User.id)).where(User.organization_id == org_id)
+        )).scalar() or 0
+
+        active_users = (await self.pg.execute(
+            select(func.count(User.id)).where(User.organization_id == org_id, User.is_active == True)
+        )).scalar() or 0
+
+        total_projects = (await self.pg.execute(
+            select(func.count(Project.id)).where(Project.organization_id == org_id)
+        )).scalar() or 0
+
+        # Get user role breakdown
+        role_stmt = (
+            select(User.role, func.count(User.id))
+            .where(User.organization_id == org_id)
+            .group_by(User.role)
+        )
+        role_rows = (await self.pg.execute(role_stmt)).all()
+        role_breakdown = {row[0].value: int(row[1]) for row in role_rows}
+
+        # Get project status breakdown
+        status_stmt = (
+            select(Project.status, func.count(Project.id))
+            .where(Project.organization_id == org_id)
+            .group_by(Project.status)
+        )
+        status_rows = (await self.pg.execute(status_stmt)).all()
+        status_breakdown = {row[0].value: int(row[1]) for row in status_rows}
+
+        return {
+            "organization_id": org_id,
+            "total_users": int(total_users),
+            "active_users": int(active_users),
+            "total_projects": int(total_projects),
+            "user_role_breakdown": role_breakdown,
+            "project_status_breakdown": status_breakdown,
+        }
+
     # =====================================================================
     # Auth / Users
     # =====================================================================
