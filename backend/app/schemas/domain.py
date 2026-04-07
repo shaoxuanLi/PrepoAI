@@ -322,6 +322,26 @@ class DedupRequest(BaseModel):
 
 
 # ---------------------------------------------------------------------------
+# Organization
+# ---------------------------------------------------------------------------
+
+class OrganizationCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=128)
+
+
+class OrganizationRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    created_at: datetime
+
+
+class OrganizationUpdate(BaseModel):
+    name: str | None = Field(None, min_length=1, max_length=128)
+
+
+# ---------------------------------------------------------------------------
 # Pagination
 # ---------------------------------------------------------------------------
 
